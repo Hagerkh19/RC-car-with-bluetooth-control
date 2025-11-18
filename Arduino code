@@ -1,0 +1,103 @@
+#define CUSTOM_SETTINGS
+#define INCLUDE_GAMEPAD_MODULE
+#include <Dabble.h>
+#include <SoftwareSerial.h>    // <-- ★ Added: Required for custom Bluetooth pins
+
+// -------- Bluetooth Pins ----------
+const int BT_RX = 10;  // Arduino receives from Bluetooth TX
+const int BT_TX = 11;  // Arduino sends to Bluetooth RX
+
+// Create SoftwareSerial object for Bluetooth
+SoftwareSerial Bluetooth(BT_RX, BT_TX);   // <-- ★ Added: Defines the software serial port
+
+// -------- Motor driver pins ----------
+int IN1 = 2;   // Left motor direction
+int IN2 = 4;
+int ENA = 5;   // Left motor speed (PWM)
+
+int IN3 = 7;   // Right motor direction
+int IN4 = 8;
+int ENB = 6;   // Right motor speed (PWM)
+int speedVal = 200; // speed 0–255
+
+void setup() {
+
+  // Start SoftwareSerial for Bluetooth
+  Bluetooth.begin(9600);       // <-- ★ Added: Initialize BT serial
+  // Start Dabble using the SoftwareSerial object
+  Dabble.begin(Bluetooth);     // <-- ★ FIXED: Dabble now uses our custom BT serial
+
+  // Motor pins setup
+  pinMode(IN1, OUTPUT);
+  pinMode(IN2, OUTPUT);
+  pinMode(ENA, OUTPUT);
+
+  pinMode(IN3, OUTPUT);
+  pinMode(IN4, OUTPUT);
+  pinMode(ENB, OUTPUT);
+}
+void loop() {
+  Dabble.processInput();
+
+  if (GamePad.isUpPressed()) {
+    forward();
+  }
+  else if (GamePad.isDownPressed()) {
+    backward();
+  }
+  else if (GamePad.isLeftPressed()) {
+    turnLeft();
+  }
+  else if (GamePad.isRightPressed()) {
+    turnRight();
+  }
+  else {
+    stopCar();
+  }
+}
+
+void forward() {
+  digitalWrite(IN1,HIGH);
+  digitalWrite(IN2,LOW);
+  analogWrite(ENA, speedVal);
+
+  digitalWrite(IN3, HIGH);
+  digitalWrite(IN4, LOW);
+  analogWrite(ENB, speedVal);
+}
+
+void backward() {
+  digitalWrite(IN1, LOW);
+  digitalWrite(IN2, HIGH);
+  analogWrite(ENA, speedVal);
+
+  digitalWrite(IN3, LOW);
+  digitalWrite(IN4, HIGH);
+  analogWrite(ENB, speedVal);
+}
+
+void turnLeft() {
+  digitalWrite(IN1, LOW);
+  digitalWrite(IN2, HIGH);
+  analogWrite(ENA, speedVal);
+
+  digitalWrite(IN3, LOW);
+  digitalWrite(IN4, LOW);
+  analogWrite(ENB, speedVal);
+}
+
+void turnRight() {
+  digitalWrite(IN1, LOW);
+  digitalWrite(IN2, LOW);
+  analogWrite(ENA, speedVal);
+
+  digitalWrite(IN3, LOW);
+  digitalWrite(IN4, HIGH);
+  analogWrite(ENB, speedVal);
+}
+
+void stopCar() {
+  analogWrite(ENA, 0);
+  analogWrite(ENB, 0);
+}
+
